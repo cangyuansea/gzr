@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>盗天梦境 - 文字RPG游戏</title>
+    <link rel="stylesheet" href="/gzr/style.css">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&display=swap">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, #000 1px, transparent 1px) 0 0 / 50px 50px,
+                linear-gradient(0deg, #000 1px, transparent 1px) 0 0 / 50px 50px;
+            opacity: 0.05;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .border-decoration {
+            position: fixed;
+            border: 2px solid #444;
+            pointer-events: none;
+            z-index: 10;
+        }
+        
+        .border-top {
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            height: 10px;
+            background: linear-gradient(90deg, #222, #444, #222);
+            border-radius: 5px;
+        }
+        
+        .border-bottom {
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            height: 10px;
+            background: linear-gradient(90deg, #222, #444, #222);
+            border-radius: 5px;
+        }
+        
+        .border-left {
+            top: 20px;
+            left: 20px;
+            bottom: 20px;
+            width: 10px;
+            background: linear-gradient(180deg, #222, #444, #222);
+            border-radius: 5px;
+        }
+        
+        .border-right {
+            top: 20px;
+            right: 20px;
+            bottom: 20px;
+            width: 10px;
+            background: linear-gradient(180deg, #222, #444, #222);
+            border-radius: 5px;
+        }
+        
+        .corner-decoration {
+            position: fixed;
+            width: 30px;
+            height: 30px;
+            pointer-events: none;
+            z-index: 11;
+        }
+        
+        .corner-tl {
+            top: 10px;
+            left: 10px;
+            border-top: 3px solid #888;
+            border-left: 3px solid #888;
+        }
+        
+        .corner-tr {
+            top: 10px;
+            right: 10px;
+            border-top: 3px solid #888;
+            border-right: 3px solid #888;
+        }
+        
+        .corner-bl {
+            bottom: 10px;
+            left: 10px;
+            border-bottom: 3px solid #888;
+            border-left: 3px solid #888;
+        }
+        
+        .corner-br {
+            bottom: 10px;
+            right: 10px;
+            border-bottom: 3px solid #888;
+            border-right: 3px solid #888;
+        }
+        
+        .mandala-pattern {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            background: 
+                radial-gradient(circle at 50% 50%, transparent 60%, rgba(68, 68, 68, 0.1) 60%, rgba(68, 68, 68, 0.1) 65%, transparent 65%),
+                radial-gradient(circle at 50% 50%, transparent 70%, rgba(68, 68, 68, 0.08) 70%, rgba(68, 68, 68, 0.08) 75%, transparent 75%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .fog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(255,255,255,0.02) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255,255,255,0.02) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: -1;
+            animation: fog-move 60s infinite alternate ease-in-out;
+        }
+        
+        @keyframes fog-move {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(-20px, 10px); }
+        }
+        
+        .ink-splash {
+            position: fixed;
+            top: 30%;
+            right: 10%;
+            width: 200px;
+            height: 200px;
+            background: radial-gradient(circle at 30% 30%, rgba(68, 68, 68, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        
+        .game-title {
+            background: linear-gradient(90deg, #fff, #aaa, #fff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .game-title::before, .game-title::after {
+            content: "❖";
+            color: #888;
+            margin: 0 15px;
+        }
+        
+        /* 开场动画样式 */
+        #intro-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url(@请在这里填写图片URL) no-repeat center center fixed;
+            background-size: cover;
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        #intro-text-container {
+            position: relative;
+            width: 80%;
+            height: 80%;
+            overflow: hidden;
+        }
+        
+        #intro-text {
+            position: absolute;
+            bottom: -100%;
+            width: 100%;
+            text-align: center;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 2.5rem;
+            color: #f0e6d2;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.7), 0 0 20px rgba(255, 140, 0, 0.5);
+            line-height: 1.8;
+            letter-spacing: 3px;
+            animation: scrollUp 45s linear forwards;
+            padding: 2rem;
+        }
+        
+        @keyframes scrollUp {
+            0% {
+                bottom: -100%;
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                bottom: 100%;
+                opacity: 0;
+            }
+        }
+        
+        #skip-intro {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            color: #f0e6d2;
+            border: 1px solid #8b7355;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: 'Ma Shan Zheng', cursive;
+            font-size: 1rem;
+            z-index: 1001;
+            transition: all 0.3s;
+        }
+        
+        #skip-intro:hover {
+            background: rgba(139, 115, 85, 0.8);
+            transform: scale(1.05);
+        }
+        
+        .game-container {
+            display: none;
+        }
+        
+        .show-game {
+            display: flex !important;
+        }
+        
+        .hide-intro {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- 开场动画 -->
+    <div id="intro-screen">
+        <div id="intro-text-container">
+            <div id="intro-text">
+                大漠孤洲起星芒，<br>
+                天外孤魂牵断肠。<br>
+                自身本是轮回客，<br>
+                不知何处话桑麻。<br><br>
+                星海苍苍断银汉，<br>
+                空门悠悠绝思量。<br>
+                踏遍万里寻归途，<br>
+                破尽无间觅家乡。<br><br>
+                人力有穷天无尽，<br>
+                留待有缘再出发。
+            </div>
+        </div>
+        <button id="skip-intro">跳过开场动画</button>
+    </div>
+    
+    <div class="fog-overlay"></div>
+    <div class="mandala-pattern"></div>
+    <div class="ink-splash"></div>
+    
+    <div class="border-decoration border-top"></div>
+    <div class="border-decoration border-bottom"></div>
+    <div class="border-decoration border-left"></div>
+    <div class="border-decoration border-right"></div>
+    
+    <div class="corner-decoration corner-tl"></div>
+    <div class="corner-decoration corner-tr"></div>
+    <div class="corner-decoration corner-bl"></div>
+    <div class="corner-decoration corner-br"></div>
+    
+    <div class="game-container">
+        <div class="header">
+            <h1><span class="game-title">盗天梦境</span></h1>
+            <div class="game-subtitle">西漠流放篇</div>
+            <div class="game-info">
+                <div class="info-item"><i class="fas fa-clock"></i> 时间: <span id="game-time">第一天 午时</span></div>
+                <div class="info-item"><i class="fas fa-map-marker-alt"></i> 位置: <span id="player-position">(5, 8)</span></div>
+                <div class="info-item"><i class="fas fa-heartbeat"></i> 状态: <span id="player-state">梦境入口</span></div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- 左侧地图区域 -->
+            <div class="game-map-container">
+                <div class="map-title"><i class="fas fa-globe-asia"></i> 盗天梦境 <span id="map-name">- 初始房间</span></div>
+                <div class="map-grid" id="game-map">
+                    <!-- 地图将通过JS动态生成 -->
+                </div>
+                <div class="map-instructions">
+                    <div><i class="fas fa-arrows-alt"></i> 移动: W(上) A(左) S(下) D(右)</div>
+                    <div><i class="fas fa-backpack"></i> 背包: ESC | <i class="fas fa-hand-pointer"></i> 互动: 空格键</div>
+                    <div><i class="fas fa-lightbulb"></i> 提示: 进入梦境前做好准备</div>
+                </div>
+            </div>
+            
+            <!-- 右侧信息区域 -->
+            <div class="side-panel">
+                <div class="player-stats">
+                    <h3><i class="fas fa-user"></i> 角色状态</h3>
+                    <div class="stat-item">
+                        <span>血量(HP):</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="hp-bar"></div>
+                        </div>
+                        <span id="hp-text">100/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>真元(MP):</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="mp-bar"></div>
+                        </div>
+                        <span id="mp-text">100/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>饥饿值:</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="hunger-bar"></div>
+                        </div>
+                        <span id="hunger-text">100/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>口渴值:</span>
+                        <div class="stat-bar">
+                            <div class="stat-fill" id="thirst-bar"></div>
+                        </div>
+                        <span id="thirst-text">100/100</span>
+                    </div>
+                    <div class="stat-item">
+                        <span>攻击力:</span>
+                        <span id="attack-text">1</span>
+                    </div>
+                </div>
+                
+                <div class="quest-log">
+                    <h3><i class="fas fa-tasks"></i> 随身物品</h3>
+                    <div class="items-container">
+                        <div class="item-row">
+                            <span>兽肉:</span>
+                            <span id="meat-text" class="item-count">0</span>
+                        </div>
+                        <div class="item-row">
+                            <span>清水:</span>
+                            <span id="water-text" class="item-count">0</span>
+                        </div>
+                        <div class="item-row">
+                            <span>蛊虫:</span>
+                            <span id="gu-text" class="item-count">无</span>
+                        </div>
+                        <div class="item-row">
+                            <span>羊皮纸:</span>
+                            <span id="parchment-text" class="item-count">无</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="enemy-info">
+                    <h3><i class="fas fa-paw"></i> 附近野兽</h3>
+                    <div id="enemy-list">暂无</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 对话框 -->
+        <div class="dialog-container" id="dialog-box">
+            <div class="dialog-header">
+                <span id="dialog-title">内心独白</span>
+                <span class="dialog-close" id="close-dialog"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="dialog-content" id="dialog-content">
+                这是哪里？我好像被困在一个房间里...
+            </div>
+            <div class="dialog-choices" id="dialog-choices"></div>
+        </div>
+        
+        <!-- 战斗界面 -->
+        <div class="combat-container" id="combat-container">
+            <div class="combat-header"><i class="fas fa-crosshairs"></i> 遭遇野兽</div>
+            <div class="combat-content">
+                <div class="combat-log" id="combat-log">
+                    战斗开始！
+                </div>
+                <div class="combat-stats">
+                    <div class="combat-stat">
+                        <span>你:</span>
+                        <div class="combat-bar">
+                            <div class="combat-fill" id="player-combat-hp"></div>
+                        </div>
+                        <span id="player-hp-text">100/100</span>
+                    </div>
+                    <div class="combat-stat">
+                        <span>敌人:</span>
+                        <div class="combat-bar">
+                            <div class="combat-fill" id="enemy-combat-hp"></div>
+                        </div>
+                        <span id="enemy-hp-text">??/??</span>
+                    </div>
+                </div>
+                <div class="combat-actions" id="combat-actions">
+                    <button class="combat-btn" id="attack-btn"><i class="fas fa-fist-raised"></i> 攻击</button>
+                    <button class="combat-btn" id="use-gu-btn"><i class="fas fa-spider"></i> 使用蛊虫</button>
+                    <button class="combat-btn" id="escape-btn"><i class="fas fa-running"></i> 逃跑</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 背包界面 -->
+        <div class="inventory-container" id="inventory-container">
+            <div class="inventory-header">
+                <span><i class="fas fa-backpack"></i> 行囊</span>
+                <span class="inventory-close" id="close-inventory"><i class="fas fa-times"></i></span>
+            </div>
+            <div class="inventory-content">
+                <div class="inventory-stats">
+                    <h4><i class="fas fa-chart-line"></i> 状态</h4>
+                    <div class="inv-stat">
+                        <span>血量:</span>
+                        <span id="inv-hp">100/100</span>
+                    </div>
+                    <div class="inv-stat">
+                        <span>真元:</span>
+                        <span id="inv-mp">100/100</span>
+                    </div>
+                    <div class="inv-stat">
+                        <span>饥饿:</span>
+                        <span id="inv-hunger">100/100</span>
+                    </div>
+                    <div class="inv-stat">
+                        <span>口渴:</span>
+                        <span id="inv-thirst">100/100</span>
+                    </div>
+                    <div class="inv-stat">
+                        <span>时间:</span>
+                        <span id="inv-time">第一天 午时</span>
+                    </div>
+                </div>
+                
+                <div class="inventory-items">
+                    <h4><i class="fas fa-box-open"></i> 物品</h4>
+                    <div class="items-list" id="items-list">
+                        <div class="item-empty">空空如也</div>
+                    </div>
+                </div>
+                
+                <div class="inventory-actions">
+                    <h4><i class="fas fa-campground"></i> 行动</h4>
+                    <button class="inv-action-btn" id="eat-btn"><i class="fas fa-drumstick-bite"></i> 食用兽肉</button>
+                    <button class="inv-action-btn" id="drink-btn"><i class="fas fa-tint"></i> 饮用清水</button>
+                    <button class="inv-action-btn" id="sleep-btn"><i class="fas fa-bed"></i> 睡觉休整</button>
+                    <div class="time-note"><i class="fas fa-hourglass-half"></i> 现实5分钟 = 游戏1天</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 追逐战界面 -->
+        <div class="chase-container" id="chase-container">
+            <div class="chase-header"><i class="fas fa-wolf-pack-battalion"></i> 沙狼追逐</div>
+            <div class="chase-content">
+                <div class="chase-instruction">
+                    沙枭放出了三只沙狼！按顺序使用蛊虫才能逃脱：
+                </div>
+                <div class="chase-sequence">
+                    <div class="chase-step" id="step1"><i class="fas fa-1"></i> 沙坑蛊</div>
+                    <div class="chase-step" id="step2"><i class="fas fa-2"></i> 清水蛊</div>
+                    <div class="chase-step" id="step3"><i class="fas fa-3"></i> 炊烟蛊</div>
+                </div>
+                <div class="chase-timer">
+                    <i class="fas fa-hourglass-end"></i> 剩余时间: <span id="chase-timer">30</span>秒
+                </div>
+                <div class="chase-actions">
+                    <button class="chase-btn" id="use-sandpit-btn"><i class="fas fa-square"></i> 沙坑蛊</button>
+                    <button class="chase-btn" id="use-water-btn"><i class="fas fa-tint"></i> 清水蛊</button>
+                    <button class="chase-btn" id="use-smoke-btn"><i class="fas fa-smog"></i> 炊烟蛊</button>
+                </div>
+                <div class="chase-log" id="chase-log">
+                    沙狼正在接近！快使用蛊虫！
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <div class="controls-info">
+                <i class="fas fa-info-circle"></i> 提示: 探索沙漠，找到水坑和食物，击败野兽，寻找枯井
+            </div>
+            <div class="game-version">盗天梦境文字RPG - 第一幕: 西漠流放</div>
+        </div>
+    </div>
+
+    <script src="/gzr/game.js"></script>
+</body>
+</html>
